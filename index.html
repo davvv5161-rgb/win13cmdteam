@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows 13</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;800&display=swap');
+
+    :root {
+      --bg-color: #050505;
+      --text-primary: #f2f2f2;
+      --text-secondary: #a1a1aa;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.5);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: var(--bg-color); }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 5px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f3f; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .accent-text {
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+      color: #fff; border: none; padding: 12px 32px; border-radius: 9999px;
+      font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary); border: 1px solid var(--glass-border);
+      padding: 12px 32px; border-radius: 9999px;
+      font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Animations */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0px); }
+    }
+    .floating { animation: float 6s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.5) rotate(-5deg); }
+      50% { transform: scale(1.05) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* Layout utilities */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 120px 0; }
+
+    /* FAQ Accordion */
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, margin-top 0.4s ease, opacity 0.4s ease;
+      opacity: 0; color: var(--text-secondary); line-height: 1.6;
+    }
+    .faq-item.open .faq-answer { max-height: 200px; margin-top: 16px; opacity: 1; }
+    .faq-item i[data-lucide="chevron-right"] { transition: transform 0.3s ease; }
+    .faq-item.open i[data-lucide="chevron-right"] { transform: rotate(90deg); }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    /* Source Overlay */
+    #source-overlay {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(5,5,5,0.97);
+      backdrop-filter: blur(20px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+    #source-overlay.visible { display: flex; opacity: 1; }
+    #source-overlay.visible .popup-content { animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen Overlay -->
+  <div id="source-overlay" onclick="closeOverlay()">
+    <div class="popup-content" style="text-align: center;">
+      <div style="font-size: clamp(3rem, 10vw, 7rem); font-family: Outfit; font-weight: 800; line-height: 1.1;">
+        не чото
+      </div>
+      <div style="font-size: clamp(3rem, 10vw, 7rem); font-family: Outfit; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1;">
+        не хочу
+      </div>
+      <p style="color: var(--text-secondary); margin-top: 32px; font-size: 1rem;">нажми куда угодно чтобы выйти</p>
+    </div>
+  </div>
+
+  <!-- Background Effects -->
+  <div style="position: fixed; top: -20%; left: -10%; width: 50%; height: 50%; background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, rgba(0,0,0,0) 70%); filter: blur(80px); z-index: -1;"></div>
+  <div style="position: fixed; bottom: -20%; right: -10%; width: 50%; height: 50%; background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, rgba(0,0,0,0) 70%); filter: blur(80px); z-index: -1;"></div>
+
+  <!-- Navigation -->
+  <nav style="position: fixed; top: 0; width: 100%; z-index: 100; background: rgba(5, 5, 5, 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border);">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; height: 80px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <i data-lucide="monitor" class="accent-text" style="width: 28px; height: 28px;"></i>
+        <span style="font-family: Outfit; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px;">Win13</span>
+      </div>
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <a href="#features" style="color: var(--text-secondary); font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-secondary)'">Features</a>
+        <a href="#preview" style="color: var(--text-secondary); font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-secondary)'">Preview</a>
+        <a href="#faq" style="color: var(--text-secondary); font-weight: 500; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-secondary)'">FAQ</a>
+        <a href="https://drive.google.com/file/d/1pkqfbOgLFVccZkri2TMsR48hebiaX-Br/view?usp=sharing" target="_blank" rel="noreferrer" style="text-decoration: none;">
+          <button class="btn-primary" style="padding: 8px 20px; font-size: 0.9rem;">Get Early Access</button>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="section reveal" style="min-height: 100vh; display: flex; align-items: center; padding-top: 160px;" id="preview">
+    <div class="container" style="text-align: center;">
+      <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 999px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #60a5fa; font-size: 0.875rem; font-weight: 600; margin-bottom: 32px;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: #60a5fa; box-shadow: 0 0 10px #60a5fa;"></span>
+        .cmdteam presents Windows 13 v2.0
+      </div>
+      
+      <h1 style="font-size: clamp(3rem, 8vw, 5.5rem); line-height: 1.1; margin-bottom: 24px; letter-spacing: -2px;">
+        The Next Era of <br />
+        <span class="accent-text">Operating Systems</span>
+      </h1>
+      
+      <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 48px; line-height: 1.6;">
+        Experience the pinnacle of desktop operating systems. Built from the ground up for unprecedented performance, breathtaking aesthetics, and seamless interaction.
+      </p>
+
+      <div style="display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+        <a href="https://drive.google.com/file/d/1pkqfbOgLFVccZkri2TMsR48hebiaX-Br/view?usp=sharing" target="_blank" rel="noreferrer" style="text-decoration: none;">
+          <button class="btn-primary">
+            <i data-lucide="download" style="width: 20px; height: 20px;"></i>
+            Download OS
+          </button>
+        </a>
+        <button class="btn-secondary" onclick="openOverlay()">
+          View Source <i data-lucide="arrow-right" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="floating reveal" style="margin-top: 80px; position: relative;">
+        <div class="glass-panel" style="width: 100%; max-width: 900px; height: 500px; margin: 0 auto; background: linear-gradient(180deg, rgba(30,30,30,0.8) 0%, rgba(15,15,15,0.9) 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+          <!-- Fake Window Header -->
+          <div style="height: 32px; background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; padding: 0 16px; gap: 8px;">
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #ef4444;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #eab308;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #22c55e;"></div>
+          </div>
+          <!-- Fake Desktop -->
+          <div style="height: calc(100% - 32px); position: relative; background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop') center/cover;">
+            <div style="position: absolute; bottom: 0; width: 100%; height: 48px; background: rgba(0,0,0,0.6); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center; align-items: center; gap: 16px;">
+               <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: flex; justify-content: center; align-items: center;"><i data-lucide="monitor" style="width: 18px; height: 18px; color: #fff;"></i></div>
+               <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.1);"></div>
+               <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.1);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="section reveal" style="background: rgba(255,255,255,0.01);">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 80px;">
+        <h2 style="font-size: 3rem; margin-bottom: 16px;">Engineered for <span class="gradient-text">Excellence</span></h2>
+        <p style="color: var(--text-secondary); font-size: 1.125rem; max-width: 600px; margin: 0 auto;">
+          Every pixel, animation, and interaction has been meticulously crafted to provide a truly next-generation experience.
+        </p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px;">
+        <div class="glass-panel" style="padding: 32px; display: flex; flex-direction: column; gap: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #3b82f6;"><i data-lucide="zap"></i></div>
+          <h3 style="font-size: 1.25rem; font-weight: 600;">Lightning Fast</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">Optimized rendering engine ensures 60FPS animations and zero latency across all system UI components.</p>
+        </div>
+        <div class="glass-panel" style="padding: 32px; display: flex; flex-direction: column; gap: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #3b82f6;"><i data-lucide="shield"></i></div>
+          <h3 style="font-size: 1.25rem; font-weight: 600;">Rock Solid Core</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">Built on a stable event-driven architecture that prevents crashing and handles intense multi-tasking effortlessly.</p>
+        </div>
+        <div class="glass-panel" style="padding: 32px; display: flex; flex-direction: column; gap: 16px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #3b82f6;"><i data-lucide="cpu"></i></div>
+          <h3 style="font-size: 1.25rem; font-weight: 600;">Advanced Multitasking</h3>
+          <p style="color: var(--text-secondary); line-height: 1.6;">True window management with proper z-indexing, minimization, dragging, and complex state preservation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="reveal" style="padding: 80px 0; border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); background: rgba(59,130,246,0.03);">
+    <div class="container">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 48px; text-align: center;">
+        <div>
+          <div style="font-size: 3rem; font-family: Outfit; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">60<span style="font-size: 1.5rem;">FPS</span></div>
+          <div style="color: var(--text-secondary); margin-top: 8px; font-weight: 500;">Smooth Animations</div>
+        </div>
+        <div>
+          <div style="font-size: 3rem; font-family: Outfit; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">10+</div>
+          <div style="color: var(--text-secondary); margin-top: 8px; font-weight: 500;">Built-in Apps</div>
+        </div>
+        <div>
+          <div style="font-size: 3rem; font-family: Outfit; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">5+</div>
+          <div style="color: var(--text-secondary); margin-top: 8px; font-weight: 500;">Languages Supported</div>
+        </div>
+        <div>
+          <div style="font-size: 3rem; font-family: Outfit; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">100%</div>
+          <div style="color: var(--text-secondary); margin-top: 8px; font-weight: 500;">Open Source</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What's New Section -->
+  <section class="section reveal">
+    <div class="container">
+      <div style="text-align: center; margin-bottom: 64px;">
+        <h2 style="font-size: 3rem; margin-bottom: 16px;">What's New in <span class="accent-text">v2.0</span></h2>
+        <p style="color: var(--text-secondary); font-size: 1.125rem;">The biggest update yet — here's everything that dropped.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">🌍</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Multi-Language (i18n)</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">Full internationalization system. Switch the entire UI to any supported language instantly.</p>
+        </div>
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">🎵</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Music Player</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">Play your local tracks directly inside the OS. Full controls, album art, and playlist support.</p>
+        </div>
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">🪟</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Fixed Window Events</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">Resolved all event bubbling issues. Windows no longer lose focus or misbehave during interaction.</p>
+        </div>
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">🖱️</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Drag & Drop Icons</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">Desktop icons can now be freely repositioned with smooth drag-and-drop interaction.</p>
+        </div>
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">⚙️</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Task Manager</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">Monitor and kill running apps from the new fully integrated Task Manager window.</p>
+        </div>
+        <div class="glass-panel hover-lift" style="padding: 28px; display: flex; flex-direction: column; gap: 12px; cursor: default; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-4px)'; this.style.boxShadow='0 16px 40px rgba(59,130,246,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+          <span style="font-size: 2rem;">🔒</span>
+          <h3 style="font-size: 1.1rem; font-weight: 700;">Lock Screen</h3>
+          <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">A polished lock screen with animated clock and clean unlock flow.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="section reveal" style="position: relative;">
+    <div class="container" style="max-width: 800px;">
+      <div style="text-align: center; margin-bottom: 64px;">
+        <h2 style="font-size: 3rem; margin-bottom: 16px;">Frequently Asked <span class="gradient-text">Questions</span></h2>
+        <p style="color: var(--text-secondary); font-size: 1.125rem;">Everything you need to know about Windows 13.</p>
+      </div>
+      
+      <div>
+        <!-- FAQ Items -->
+        <div class="glass-panel faq-item" style="padding: 24px; cursor: pointer; margin-bottom: 16px;" onclick="this.classList.toggle('open')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 1.125rem; font-weight: 600; margin: 0;">What is Windows 13?</h4>
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="faq-answer">Windows 13 is a next-generation web-based OS experience created by .cmdteam. It features smooth animations, deep customization, and a robust event-driven architecture.</div>
+        </div>
+        <div class="glass-panel faq-item" style="padding: 24px; cursor: pointer; margin-bottom: 16px;" onclick="this.classList.toggle('open')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Does it support multiple languages?</h4>
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="faq-answer">Yes! We built a robust internationalization (i18n) system that allows you to switch languages seamlessly across the entire OS interface.</div>
+        </div>
+        <div class="glass-panel faq-item" style="padding: 24px; cursor: pointer; margin-bottom: 16px;" onclick="this.classList.toggle('open')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 1.125rem; font-weight: 600; margin: 0;">Is there a built-in media player?</h4>
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="faq-answer">Absolutely. Windows 13 comes with a fully functional local music player out of the box, allowing you to enjoy your favorite tracks while you work.</div>
+        </div>
+        <div class="glass-panel faq-item" style="padding: 24px; cursor: pointer; margin-bottom: 16px;" onclick="this.classList.toggle('open')">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h4 style="font-size: 1.125rem; font-weight: 600; margin: 0;">How does the window management work?</h4>
+            <i data-lucide="chevron-right"></i>
+          </div>
+          <div class="faq-answer">We engineered a custom architecture that handles true window dragging, minimizing, proper z-indexing, and advanced event bubbling for flawless multitasking.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="border-top: 1px solid var(--glass-border); padding: 48px 0; background: var(--bg-color);">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <i data-lucide="monitor" class="accent-text"></i>
+        <span style="font-family: Outfit; font-weight: 700; font-size: 1.25rem;">Win13</span>
+      </div>
+      <p id="copyright" style="color: var(--text-secondary); font-size: 0.875rem;"></p>
+    </div>
+  </footer>
+
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Set Copyright Year
+    document.getElementById('copyright').innerText = `© ${new Date().getFullYear()} .cmdteam. All rights reserved. Not affiliated with Microsoft.`;
+
+    // Overlay Logic
+    const overlay = document.getElementById('source-overlay');
+    function openOverlay() {
+      overlay.classList.add('visible');
+    }
+    function closeOverlay() {
+      overlay.classList.remove('visible');
+    }
+
+    // F11 Fullscreen Logic
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F11') {
+        e.preventDefault();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    });
+
+    // Scroll Reveal Logic (replaces Framer Motion whileInView)
+    function reveal() {
+      var reveals = document.querySelectorAll('.reveal');
+      for (var i = 0; i < reveals.length; i++) {
+        var windowHeight = window.innerHeight;
+        var elementTop = reveals[i].getBoundingClientRect().top;
+        var elementVisible = 100;
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add('active');
+        }
+      }
+    }
+    window.addEventListener('scroll', reveal);
+    reveal(); // Trigger on load
+  </script>
+</body>
+</html>
